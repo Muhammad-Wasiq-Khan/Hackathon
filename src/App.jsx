@@ -9,19 +9,19 @@ function App() {
   return (<>
     <Routes>
       <Route path="/" element={<UserLogin />}></Route>
-      <Route path="/Sign-In" element={<Signup/>}></Route>
+      <Route path="/Sign-In" element={<Signup />}></Route>
 
-      <Route  element={<ProtectedRouter allowedRole={["admin"]} />}>
-      <Route path="/admin" element={<Admin />}></Route>
-      </Route>
-      
-      <Route  element={<ProtectedRouter allowedRole={["user"]} />}>
-      <Route path="/user" element={<User />}></Route>
+      <Route element={<ProtectedRouter allowedRole={["admin"]} />}>
+        <Route path="/admin" element={<Admin />}></Route>
       </Route>
 
-      <Route path="*" element={<h1 style={{textAlign:"center"}}>Page Not Found</h1>}></Route>
+      <Route element={<ProtectedRouter allowedRole={["user"]} />}>
+        <Route path="/user" element={<User />}></Route>
+      </Route>
+
+      <Route path="*" element={<h1 style={{ textAlign: "center" }}>Page Not Found</h1>}></Route>
     </Routes>
-   </>
+  </>
   )
 }
 

@@ -1,0 +1,56 @@
+//For Creating a Table 
+
+create table if NOT exists {customer}(
+id uuid primary key default gen_random_uuid(),
+{name} text NOT NULL,
+{email} text UNIQUE,
+{password} text NOT NULL,
+{phone} text,
+created_at timestamp default now()
+)
+
+//For making foreign key
+
+{restaurantid} uuid NOT NULL references {restaurant}(id) on delete cascade
+
+//For Row level error
+
+Alter table {menu} enable row level security
+
+
+//For creating a policy to edit
+
+create policy "Allow all on {customer}" on {customer} for all using (true) with check (true)
+
+//For Inserting  static data 
+
+insert into {restaurant}(restaurant_name) values
+('KFC'),
+('Roll Point')
+
+//For Inserting data with two foreign keys
+
+insert into menu(title, price , categoryid, restaurantid)
+select 'Andy wala burger','120' , c.id, c.restaurantid
+ from categories c where c.title = 'Burger' and c.restaurantid=(select id from restaurant where restaurant_name = 'KFC')
+
+
+//After AND it verifys that the title is in the restaurant
+
+
+
+For getting all data from table
+
+
+const getAllTodo = async () => {
+    const { data, error } = await supabase.from("todos").select("*");
+    if (error) {
+      
+    } else {
+      
+    }
+  };
+
+  useEffect(() => {
+    getAllTodo()
+  }, []);

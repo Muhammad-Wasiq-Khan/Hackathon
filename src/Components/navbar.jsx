@@ -1,6 +1,7 @@
 import { AppBar, Toolbar, Typography, Button } from "@mui/material";
+import "../index.css"
 
-export default function Navbar({  }) {
+export default function Navbar() {
   return (
     <AppBar
       position="sticky"
@@ -12,7 +13,7 @@ export default function Navbar({  }) {
       }}
     >
       <Toolbar className="flex justify-between">
-        <Typography className="!text-white font-bold">
+        <Typography className="!text-black font-bold">
           NeonDash
         </Typography>
 

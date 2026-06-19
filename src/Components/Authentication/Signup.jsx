@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { supabase } from "../../config/supabase-config";
 import { useNavigate } from "react-router-dom";
+import { Formik, Form, Field } from "formik";
+import * as Yup from "yup";
 import {
   Box,
   Button,
@@ -9,39 +11,64 @@ import {
   Alert,
   AlertTitle,
   Typography,
+  InputAdornment,
+  IconButton
 } from "@mui/material";
-import BorderGlow from "./glow";
-import Aurora from "./background";
+import Visibility from '@mui/icons-material/Visibility';
+import VisibilityOff from '@mui/icons-material/VisibilityOff';
+import BorderGlow from "../../StylingComponents/borderGlow";
+import Aurora from "../../StylingComponents/background";
 
 
 export const Signup = () => {
-  let [password, setPassword] = useState("");
-  let [email, setEmail] = useState("");
-  const [passwordError, setPasswordError] = useState();
-  const [passError, setPassError] = useState(false)
   const [loading, setLoading] = useState(false);
+  const [showCPassword, setShowCPassword] = useState(false);
   const [alertType, setAlertType] = useState("")
   const [alert, setAlert] = useState()
   const [alertMessage, setAlertMessage] = useState("")
   const useNav = useNavigate()
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState({});
+  const initalValues = {
+    fullName: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  };
+  const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#\$%\^&\*])(?=.{8,})/
 
-  const SignIn = async () => {
-    const PasswordRegex = /(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$/;
-    const checkPassword = PasswordRegex.test(password);
-    if (!checkPassword) {
-      setPasswordError("Enter Strong Passoword");
-      setPassError(true)
-      return
-    } else {
-      setEmail("")
-      setPassword("")
-      setPasswordError("");
-      setPassError(false)
-    }
+  const validationSchema = Yup.object
+    ({
+      fullName: Yup.string('')
+        .trim()
+        .required("Full name is Required")
+        .min(2, 'Invalid Full Name')
+        .max(50, 'Invalid Full Name'),
+      email: Yup.string()
+        .trim()
+        .required("Email address  is Required")
+        .email("Enter a valid Email address"),
+      password: Yup.string()
+        .required('Password is required')
+        .min(9, 'password must contain more than 8 characters')
+        .matches(passwordRegex, "Must Contain One Uppercase, One Lowercase, One Number and One Special Case Character")
+        .max(12, "Too Lengthy"),
+
+      confirmPassword: Yup.string()
+        .required('Confirm your password')
+        .oneOf([Yup.ref('password'), null], 'Passwords must match')
+    })
+
+  const SignIn = async (value) => {
     setLoading(true)
     const { data, error } = await supabase.auth.signUp({
-      email: email,
-      password: password
+      email: value.email,
+      password: value.password,
+      options: {
+        data: {
+          full_name: value.fullName, // Custom field
+        }
+      }
     })
     if (error) {
       setAlertType("error")
@@ -125,68 +152,104 @@ export const Signup = () => {
             )}
 
             {/* Form */}
-            <Stack spacing={3}>
-              <TextField
-                fullWidth
-                label="Email Address"
-                variant="outlined"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    color: "white",
-                    borderRadius: "14px",
-                  },
-                  "& .MuiInputLabel-root": {
-                    color: "#9ca3af",
-                  },
-                  "& .MuiOutlinedInput-notchedOutline": {
-                    borderColor: "#374151",
-                  },
-                }}
-              />
+            <Formik
+              initialValues={initalValues}
+              validationSchema={validationSchema}
+              onSubmit={(value) => {
+                SignIn(value);
+              }}
+            >
+              {({ validateForm, values }) => (
+                <Form >
+                  <Stack spacing={3}>
 
-              <TextField
-                fullWidth
-                helperText={passwordError}
-                error={passError}
-                type="password"
-                label="Password"
-                variant="outlined"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    color: "white",
-                    borderRadius: "14px",
-                  },
-                  "& .MuiInputLabel-root": {
-                    color: "#9ca3af",
-                  },
-                  "& .MuiOutlinedInput-notchedOutline": {
-                    borderColor: "#374151",
-                  },
-                }}
-              />
+                    <Field name="fullName"
+                      label="FullName"
+                      as={TextField}
+                      fullWidth
+                      variant="outlined"
+                      sx={textFieldStyle}
+                      error={Boolean(error.fullName)}
+                      helperText={error.fullName} />
 
-              <Button
-                loading={loading}
-                variant="contained"
-                size="large"
-                onClick={() => SignIn()}
-                sx={{
-                  borderRadius: "14px",
-                  py: 1.5,
-                  textTransform: "none",
-                  fontSize: "1rem",
-                  background:
-                    "linear-gradient(90deg, #7c3aed, #ec4899, #0ea5e9)",
-                }}
-              >
-                Sign Up
-              </Button>
-            </Stack>
+                    <Field name="email"
+                      label="Email"
+                      as={TextField}
+                      fullWidth
+                      variant="outlined"
+                      sx={textFieldStyle}
+                      error={Boolean(error.email)}
+                      helperText={error.email} />
+                    <Field name="password" >
+                      {({ field }) => (
+                        <TextField
+                          {...field}
+                          label="Password"
+                          fullWidth variant="outlined"
+                          sx={textFieldStyle}
+                          error={Boolean(error.password)}
+                          helperText={error.password}
+                          type={showPassword ? 'text' : 'password'}
+                          slotProps={{
+                            input: {
+                              endAdornment: (
+                                <InputAdornment position="end">
+                                  <IconButton onClick={() => setShowPassword(!showPassword)}>
+                                    {showPassword ? <Visibility /> : <VisibilityOff />}
+                                  </IconButton>
+                                </InputAdornment>
+                              ),
+                            },
+                          }}
+                        />
+                      )}
+                    </Field>
 
+                    <Field name="confirmPassword"
+                      label="Confirm Password"
+                      as={TextField}
+                      variant="outlined"
+                      sx={textFieldStyle}
+                      fullWidth error={Boolean(error.confirmPassword)}
+                      helperText={error.confirmPassword}
+                      type={showCPassword ? 'text' : 'password'}
+                      slotProps={{
+                        input: {
+                          endAdornment: (
+                            <InputAdornment position="end">
+                              <IconButton onClick={() => setShowCPassword(!showCPassword)}>
+                                {showCPassword ? <Visibility /> : <VisibilityOff />}
+                              </IconButton>
+                            </InputAdornment>
+                          ),
+                        },
+                      }} />
+
+                    <Button
+                      fullWidth
+                      type="submit"
+                      loading={loading}
+                      variant="contained"
+                      size="large"
+                      sx={{
+                        borderRadius: "14px",
+                        py: 1.5,
+                        textTransform: "none",
+                        fontSize: "1rem",
+                        background:
+                          "linear-gradient(90deg, #7c3aed, #ec4899, #0ea5e9)",
+                      }}
+                      onClick={async () => {
+                        const error = await validateForm();
+                        setError(error);
+
+                      }}>
+                      Sign Up
+                    </Button>
+                  </Stack>
+                </Form>
+              )}
+            </Formik>
             {/* Footer */}
             <div className="text-center mt-8">
               <span className="text-gray-400">
@@ -205,5 +268,18 @@ export const Signup = () => {
       </BorderGlow>
     </div>
   );
-};
 
+
+};
+const textFieldStyle = {
+  "& .MuiOutlinedInput-root": {
+    color: "white",
+    borderRadius: "14px",
+  },
+  "& .MuiInputLabel-root": {
+    color: "#9ca3af",
+  },
+  "& .MuiOutlinedInput-notchedOutline": {
+    borderColor: "#374151",
+  },
+};
