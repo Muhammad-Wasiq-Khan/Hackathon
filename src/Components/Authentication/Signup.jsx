@@ -108,7 +108,7 @@ export const Signup = () => {
 
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,#7c3aed20,transparent_40%)]" />
 
-        <Box className="relative w-130 max-w-md ">
+        <Box className="relative lg:w-130 md:w-110  sm:w-90 max-w-md ">
           <div className="backdrop-blur-xl  border border-white/10 rounded-3xl shadow-2xl p-8 ">
             {/* Header */}
             <div className="text-center mb-8">

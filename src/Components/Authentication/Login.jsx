@@ -109,7 +109,7 @@ export const UserLogin = () => {
         colors={["#8b5cf6", "#ec4899", "#06b6d4"]}
         className="relative z-10"
       >
-        <Box className="w-130 max-w-md p-8 rounded-3xl border border-white/10">
+        <Box className="lg:w-130 md:w-110 sm:w-90 max-w-md p-8 rounded-3xl border border-white/10">
 
           {/* Header */}
           <div className="text-center mb-8">

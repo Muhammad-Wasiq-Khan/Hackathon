@@ -13,6 +13,7 @@ function App() {
 
       <Route element={<ProtectedRouter allowedRole={["admin"]} />}>
         <Route path="/admin" element={<Admin />}></Route>
+        {/* <Route path="/admin/chat" element={<Admin />}></Route> */}
       </Route>
 
       <Route element={<ProtectedRouter allowedRole={["user"]} />}>
