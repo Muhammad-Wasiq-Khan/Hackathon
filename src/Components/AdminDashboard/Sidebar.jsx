@@ -1,222 +1,314 @@
+import React from "react";
 
 import {
-  Dashboard,
-  Category,
-  People,
-  Chat,
-  Menu,
-  Close,
-} from "@mui/icons-material";
+    Box,
+    List,
+    ListItem,
+    ListItemButton,
+    ListItemIcon,
+    ListItemText,
+    Typography,
+    Divider,
+} from "@mui/material";
 
-import StrokeText from "./Text/strokeText";
-import { useNavigate, useLocation } from "react-router-dom";
-import { useState } from "react";
+import DashboardIcon from "@mui/icons-material/Dashboard";
+import PeopleIcon from "@mui/icons-material/People";
+import RestaurantIcon from "@mui/icons-material/Restaurant";
+import FitnessCenterIcon from "@mui/icons-material/FitnessCenter";
+import SmartToyIcon from "@mui/icons-material/SmartToy";
+import ChatIcon from "@mui/icons-material/Chat";
+import ReportIcon from "@mui/icons-material/Report";
+import SettingsIcon from "@mui/icons-material/Settings";
+import LogoutIcon from "@mui/icons-material/Logout";
 
-const Sidebar = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
+import {
+    useLocation,
+    useNavigate,
+} from "react-router-dom";
 
-  const [isOpen, setIsOpen] = useState(false);
+import { supabase } from "../../config/supabase-config";
 
-  const handleNavigate = (path) => {
-    navigate(path);
-    setIsOpen(false);
-  };
-
-  return (
-    <>
-      {/* Mobile Hamburger */}
-      <button
-        onClick={() => setIsOpen(true)}
-        className="
-          fixed top-4 right-4 
-          lg:hidden
-          flex items-center justify-center
-          w-11 h-11
-          rounded-xl
-          bg-[#272B63]
-          text-[#A78BFA]
-          border border-[#4C4B91]
-          shadow-lg shadow-purple-900/30
-          hover:bg-[#34357A]
-          transition-all duration-300
-        "
-      >
-        <Menu />
-      </button>
-
-      {/* Mobile Overlay */}
-      {isOpen && (
-        <div
-          onClick={() => setIsOpen(false)}
-          className="
-            fixed inset-0
-            z-40
-            bg-black/60
-            backdrop-blur-sm
-            lg:hidden
-          "
-        />
-      )}
-
-      {/* Sidebar */}
-      <aside
-        className={`
-          fixed lg:static
-          top-0 left-0
-          z-50
-          h-screen
-          w-[230px]
-          shrink-0
-          bg-[#111827]
-          border-r border-[#27324A]
-          flex flex-col
-          px-5 py-6
-
-          transform
-          transition-transform duration-300 ease-in-out
-
-          ${
-            isOpen
-              ? "translate-x-0"
-              : "-translate-x-full lg:translate-x-0"
-          }
-        `}
-      >
-        {/* Mobile Close Button */}
-        <button
-          onClick={() => setIsOpen(false)}
-          className="
-            absolute
-            top-4 right-4
-            lg:hidden
-            text-slate-400
-            hover:text-white
-            transition-colors
-          "
-        >
-          <Close />
-        </button>
-
-        {/* Logo */}
-        <div className="flex justify-center mb-12">
-          <StrokeText
-            text="Admin"
-            strokeColor="#A78BFA"
-            fillColor="#E879F9"
-            strokeWidth={1.2}
-            drawDuration={1.6}
-            fillDelay={0.2}
-            stagger={0.05}
-            ease="power2.out"
-            trigger="mount"
-            fillMode="wipe"
-            fontSize={52}
-            fontWeight={800}
-            letterSpacing={-2}
-          />
-        </div>
-
-        {/* Navigation */}
-        <nav className="space-y-3">
-
-          <NavItem
-            icon={<Dashboard />}
-            label="Dashboard"
-            path="/admin/dashboard"
-            navigate={handleNavigate}
-            active={location.pathname === "/admin/dashboard"}
-          />
-
-          <NavItem
-            icon={<Category />}
-            label="Categories"
-            path="/admin/categories"
-            navigate={handleNavigate}
-            active={location.pathname === "/admin/categories"}
-          />
-
-          <NavItem
-            icon={<Chat />}
-            label="Chat"
-            path="/admin/chat"
-            navigate={handleNavigate}
-            active={location.pathname === "/admin/chat"}
-          />
-
-          <NavItem
-            icon={<People />}
-            label="Users"
-            path="/admin/users"
-            navigate={handleNavigate}
-            active={location.pathname === "/admin/users"}
-          />
-
-        </nav>
-
-        {/* Logout */}
-        <button
-          className="
-            absolute
-            bottom-5
-            left-5
-            right-5
-            py-2
-            rounded-xl
-            bg-[#54283D]
-            hover:bg-[#673148]
-            text-[#F9A8D4]
-            border border-[#A64D68]
-            transition-all duration-300
-          "
-        >
-          Logout
-        </button>
-      </aside>
-    </>
-  );
+const colors = {
+    background: "#07111F",
+    card: "#0F1B2D",
+    primary: "#8B5CF6",
+    secondary: "#06B6D4",
+    text: "#F8FAFC",
+    muted: "#94A3B8",
+    danger: "#EF4444",
 };
 
-const NavItem = ({
-  icon,
-  label,
-  path,
-  navigate,
-  active,
-}) => {
-  return (
-    <button
-      onClick={() => navigate(path)}
-      className={`
-        w-full
-        flex items-center gap-3
-        px-4 py-2.5
-        rounded-xl
-        text-left
-        cursor-pointer
-        transition-all duration-300
-        ${
-          active
-            ? "bg-[#272B63] text-[#A78BFA]"
-            : "text-slate-200 hover:bg-[#1E2545] hover:text-[#C4B5FD]"
-        }
-      `}
-    >
-      <span
-        className={
-          active
-            ? "text-[#A78BFA]"
-            : "text-slate-200"
-        }
-      >
-        {icon}
-      </span>
+export default function AdminSidebar() {
+    const navigate = useNavigate();
+    const location = useLocation();
 
-      <span className="text-sm font-medium">
-        {label}
-      </span>
-    </button>
-  );
-};
+    const menuItems = [
+        {
+            label: "Dashboard",
+            icon: <DashboardIcon />,
+            path: "/admin/dashboard",
+        },
+        {
+            label: "Users",
+            icon: <PeopleIcon />,
+            path: "/admin/users",
+        },
+        {
+            label: "Diet Plans",
+            icon: <RestaurantIcon />,
+            path: "/admin/diet-plans",
+        },
+        {
+            label: "Workout Plans",
+            icon: <FitnessCenterIcon />,
+            path: "/admin/workouts",
+        },
+        {
+            label: "AI Monitor",
+            icon: <SmartToyIcon />,
+            path: "/admin/ai-monitor",
+        },
+        {
+            label: "Chat",
+            icon: <ChatIcon />,
+            path: "/admin/chat",
+        },
+        {
+            label: "Reports & Logs",
+            icon: <ReportIcon />,
+            path: "/admin/logs",
+        },
+    ];
 
-export default Sidebar;
+    const handleLogout = async () => {
+        await supabase.auth.signOut();
+
+        navigate("/login");
+    };
+
+    return (
+        <Box
+            sx={{
+                width: "260px",
+                height: "100vh",
+
+                position: "fixed",
+                top: 0,
+                left: 0,
+
+                display: "flex",
+                flexDirection: "column",
+
+                backgroundColor: colors.background,
+
+                borderRight:
+                    "1px solid rgba(148, 163, 184, 0.10)",
+
+                zIndex: 1200,
+
+                overflowY: "auto",
+            }}
+        >
+            {/* LOGO */}
+
+            <Box
+                sx={{
+                    px: 2.5,
+                    py: 2.5,
+                }}
+            >
+                <Typography
+                    sx={{
+                        color: colors.text,
+                        fontSize: 21,
+                        fontWeight: 800,
+                        letterSpacing: "-0.03em",
+                    }}
+                >
+                    AI Fitness
+                    <Box
+                        component="span"
+                        sx={{
+                            color: colors.primary,
+                            ml: 0.5,
+                        }}
+                    >
+                        Coach
+                    </Box>
+                </Typography>
+
+                <Typography
+                    sx={{
+                        color: colors.muted,
+                        fontSize: 11,
+                        mt: 0.5,
+                        letterSpacing: "0.12em",
+                        textTransform: "uppercase",
+                    }}
+                >
+                    Admin Panel
+                </Typography>
+            </Box>
+
+            <Divider
+                sx={{
+                    borderColor:
+                        "rgba(148,163,184,0.10)",
+                }}
+            />
+
+            {/* NAVIGATION */}
+
+            <List
+                sx={{
+                    px: 1.5,
+                    py: 2,
+                    flex: 1,
+                }}
+            >
+                {menuItems.map((item) => {
+                    const active =
+                        location.pathname === item.path;
+
+                    return (
+                        <ListItem
+                            key={item.path}
+                            disablePadding
+                            sx={{ mb: 0.5 }}
+                        >
+                            <ListItemButton
+                                onClick={() =>
+                                    navigate(item.path)
+                                }
+                                sx={{
+                                    minHeight: 48,
+                                    borderRadius: "12px",
+
+                                    color: active
+                                        ? colors.text
+                                        : colors.muted,
+
+                                    backgroundColor: active
+                                        ? "rgba(139,92,246,0.14)"
+                                        : "transparent",
+
+                                    position: "relative",
+
+                                    "&:hover": {
+                                        backgroundColor:
+                                            "rgba(139,92,246,0.10)",
+
+                                        color:
+                                            colors.text,
+                                    },
+
+                                    "&::before": active
+                                        ? {
+                                              content: '""',
+                                              position:
+                                                  "absolute",
+                                              left: 0,
+                                              top: "20%",
+                                              width: 3,
+                                              height: "60%",
+                                              borderRadius: 5,
+                                              backgroundColor:
+                                                  colors.primary,
+                                          }
+                                        : {},
+                                }}
+                            >
+                                <ListItemIcon
+                                    sx={{
+                                        minWidth: 42,
+
+                                        color: active
+                                            ? colors.primary
+                                            : colors.muted,
+                                    }}
+                                >
+                                    {item.icon}
+                                </ListItemIcon>
+
+                                <ListItemText
+                                    primary={item.label}
+                                    primaryTypographyProps={{
+                                        fontSize: 14,
+                                        fontWeight: active
+                                            ? 600
+                                            : 400,
+                                    }}
+                                />
+                            </ListItemButton>
+                        </ListItem>
+                    );
+                })}
+            </List>
+
+            {/* BOTTOM */}
+
+            <Box
+                sx={{
+                    px: 1.5,
+                    pb: 2,
+                }}
+            >
+                <ListItem
+                    disablePadding
+                    sx={{ mb: 0.5 }}
+                >
+                    <ListItemButton
+                        sx={{
+                            borderRadius: "12px",
+                            color: colors.muted,
+
+                            "&:hover": {
+                                backgroundColor:
+                                    "rgba(139,92,246,0.10)",
+                                color: colors.text,
+                            },
+                        }}
+                    >
+                        <ListItemIcon
+                            sx={{
+                                minWidth: 42,
+                                color: colors.muted,
+                            }}
+                        >
+                            <SettingsIcon />
+                        </ListItemIcon>
+
+                        <ListItemText primary="Settings" />
+                    </ListItemButton>
+                </ListItem>
+
+                <ListItem disablePadding>
+                    <ListItemButton
+                        onClick={handleLogout}
+                        sx={{
+                            borderRadius: "12px",
+                            color: colors.muted,
+
+                            "&:hover": {
+                                backgroundColor:
+                                    "rgba(239,68,68,0.10)",
+                                color: colors.danger,
+                            },
+                        }}
+                    >
+                        <ListItemIcon
+                            sx={{
+                                minWidth: 42,
+                                color: colors.danger,
+                            }}
+                        >
+                            <LogoutIcon />
+                        </ListItemIcon>
+
+                        <ListItemText primary="Logout" />
+                    </ListItemButton>
+                </ListItem>
+            </Box>
+        </Box>
+    );
+}
