@@ -48,39 +48,119 @@ export const UserLogin = () => {
     localStorage.setItem("password", "123123")
   }, [])
   const LogIn = async (value) => {
-    setLoading(true)
-    if (value.email == localStorage.getItem("email") && value.password == localStorage.getItem("password")) {
-      setLoading(false)
-      localStorage.setItem("role", "admin")
+    try {
+      setLoading(true);
+      setAlert(false);
+      setAlertMessage("");
+
+      // ==========================================
+      // ADMIN LOGIN
+      // ==========================================
+
+      const adminEmail = "admin123@email.com";
+      const adminPassword = "123123";
+
+      if (
+        value.email === adminEmail &&
+        value.password === adminPassword
+      ) {
+        localStorage.setItem("role", "admin");
+
+        setAlertType("success");
+        setAlertMessage("Admin logged in successfully.");
+        setAlert(true);
+
+        setTimeout(() => {
+          nav("/admin");
+        }, 500);
+
+        return; // VERY IMPORTANT
+      }
+
+      // ==========================================
+      // SUPABASE USER LOGIN
+      // ==========================================
+
+      const {
+        data,
+        error: loginError,
+      } = await supabase.auth.signInWithPassword({
+        email: value.email,
+        password: value.password,
+      });
+
+      if (loginError) {
+        throw loginError;
+      }
+
+      const user = data.user;
+
+      if (!user) {
+        throw new Error("Unable to get logged-in user.");
+      }
+
+      // ==========================================
+      // CHECK USER PROFILE
+      // ==========================================
+
+      const {
+        data: profile,
+        error: profileError,
+      } = await supabase
+        .from("profiles")
+        .select("id")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (profileError) {
+        throw profileError;
+      }
+
+      // ==========================================
+      // USER HAS COMPLETED ONBOARDING
+      // ==========================================
+
+      if (profile) {
+        localStorage.setItem("role", "user");
+
+        setAlertType("success");
+        setAlertMessage("Welcome back!");
+        setAlert(true);
+
+        setTimeout(() => {
+          nav("/user/dashboard");
+        }, 500);
+
+        return;
+      }
+
+      // ==========================================
+      // USER HAS NOT COMPLETED ONBOARDING
+      // ==========================================
+
+      localStorage.setItem("role", "user");
+
+      setAlertType("success");
+      setAlertMessage("Let's complete your profile.");
+      setAlert(true);
+
       setTimeout(() => {
-        nav("/admin");
-      }, 800);
+        nav("/user/onboarding");
+      }, 500);
 
+    } catch (error) {
+
+      console.error("Login error:", error);
+
+      setAlertType("error");
+      setAlertMessage(
+        error.message || "Something went wrong while logging in."
+      );
+      setAlert(true);
+
+    } finally {
+      setLoading(false);
     }
-    const { data, error } = await supabase.auth.signInWithPassword({
-
-      email: value.email,
-      password: value.password,
-    })
-
-    if (error) {
-      setAlertType("error")
-      setAlertMessage(error.message)
-      setAlert(true)
-      setLoading(false)
-      return
-    } else {
-      setAlertType("success")
-      setAlertMessage("User Logged In")
-      setAlert(false)
-      setLoading(false)
-      localStorage.setItem("role", "user")
-      setTimeout(() => {
-        nav("/user");
-      }, 800);
-
-    }
-
   };
 
 
